@@ -1,0 +1,14 @@
+{% comment %} Desktop navigation (spec §7–§8): wordmark lives in base.html; this partial
+   holds the Services / Selected Work / Contact links and the persistent
+   Free Consultation CTA. Hidden below the lg breakpoint. {% endcomment %}
+{% url 'core:services' as nav_services_url %}
+{% url 'core:work' as nav_work_url %}
+{% url 'contact:contact' as nav_contact_url %}
+<nav aria-label="Primary" class="hidden items-center gap-8 lg:flex">
+    <ul class="flex items-center gap-8">
+        <li><a href="{{ nav_services_url }}" class="nav-link"{% if request.path == nav_services_url %} aria-current="page"{% endif %}>Services</a></li>
+        <li><a href="{{ nav_work_url }}" class="nav-link"{% if request.path == nav_work_url %} aria-current="page"{% endif %}>Selected Work</a></li>
+        <li><a href="{{ nav_contact_url }}" class="nav-link"{% if request.path == nav_contact_url %} aria-current="page"{% endif %}>Contact</a></li>
+    </ul>
+    <a href="{{ nav_contact_url }}" class="btn btn-primary">Free Consultation</a>
+</nav>

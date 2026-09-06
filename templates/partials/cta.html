@@ -1,0 +1,27 @@
+{% comment %} Reusable dark-surface CTA section (spec §11, §15 conventions).
+
+   Usage:
+     {% include "partials/cta.html" with eyebrow="..." heading="..."
+                copy="..." button_label="..." button_href="..."
+                support="Optional supporting copy" %}
+
+   The dark full-width treatment is the spec's "stand out without a bright
+   promotional colour" pattern. Copy is always supplied by the caller so this
+   partial does not own page content. {% endcomment %}
+<section aria-labelledby="cta-heading" class="on-dark bg-dark text-on-dark">
+    <div class="container-page py-18 md:py-24 lg:py-30">
+        <div class="max-w-reading">
+            {% if eyebrow %}<p class="eyebrow">{{ eyebrow }}</p>{% endif %}
+            <h2 id="cta-heading" class="mt-3 text-h2 font-medium">{{ heading }}</h2>
+            {% if copy %}
+                <p class="mt-6 text-body-lg text-on-dark/80">{{ copy }}</p>
+            {% endif %}
+            <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                {% include "partials/components/button.html" with href=button_href label=button_label variant="primary" %}
+                {% if support %}
+                    <p class="text-small text-on-dark/70 sm:ml-2">{{ support }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>

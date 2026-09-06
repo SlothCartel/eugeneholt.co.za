@@ -1,0 +1,13 @@
+{% comment %} Button component (spec §47): renders an <a> when `href` is given, otherwise a
+   native <button>. Pass variant="secondary" for the bordered style.
+   Optional `disabled=True` sets aria-disabled on anchors; use the `disabled`
+   attribute on real <button> elements instead. {% endcomment %}
+{% if href %}
+    <a href="{{ href }}" class="btn {% if variant == 'secondary' %}btn-secondary{% else %}btn-primary{% endif %}"{% if disabled %} aria-disabled="true"{% endif %}>
+        {{ label }}{% if arrow %} <span aria-hidden="true">&rarr;</span>{% endif %}
+    </a>
+{% else %}
+    <button type="{{ type|default:'submit' }}" class="btn {% if variant == 'secondary' %}btn-secondary{% else %}btn-primary{% endif %}"{% if disabled %} disabled{% endif %}>
+        {{ label }}{% if arrow %} <span aria-hidden="true">&rarr;</span>{% endif %}
+    </button>
+{% endif %}

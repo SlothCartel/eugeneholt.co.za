@@ -8,7 +8,12 @@ from django.shortcuts import render
 
 
 def home(request):
-    return render(request, "core/home.html")
+    """Placeholder home view (final content is Phase 3).
+
+    `caps` supplies demo capability strings so the Phase 2 case-study-card
+    component is exercised on the placeholder page.
+    """
+    return render(request, "core/home.html", {"caps": ["Workflow", "Reporting"]})
 
 
 def services(request):

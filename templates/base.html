@@ -6,19 +6,25 @@
     <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'dist/app.css' %}">
 </head>
-<body>
-    <header>
-        <nav aria-label="Main navigation">
-            <a href="/">{{ SITE_NAME }}</a>
-            <ul>
-                <li><a href="{% url 'core:services' %}">Services</a></li>
-                <li><a href="{% url 'core:work' %}">Selected Work</a></li>
-                <li><a href="{% url 'contact:contact' %}">Contact</a></li>
-            </ul>
-        </nav>
+<body class="flex min-h-screen flex-col bg-background text-ink">
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header id="site-header">
+        <div class="container-page flex min-h-16 items-center justify-between gap-6">
+            <a href="/" class="font-sans text-body-lg font-semibold tracking-tight text-ink">
+                {{ SITE_NAME }}
+            </a>
+            {% include "partials/nav.html" %}
+            {% include "partials/mobile-nav.html" %}
+        </div>
     </header>
-    <main id="main-content">
+
+    <main id="main-content" tabindex="-1" class="flex-1">
         {% block content %}{% endblock %}
     </main>
+
+    {% include "partials/footer.html" %}
+
+    <script defer src="{% static 'src/app.js' %}"></script>
 </body>
 </html>

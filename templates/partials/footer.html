@@ -1,0 +1,31 @@
+{% comment %} Global footer (spec §68): dark surface, wordmark + subtext, utility links,
+   copyright line. The optional LinkedIn text link is deferred until the final
+   URL is confirmed for launch (spec §78) — do not add a dead placeholder link. {% endcomment %}
+{% url 'core:services' as footer_services_url %}
+{% url 'core:work' as footer_work_url %}
+{% url 'contact:contact' as footer_contact_url %}
+{% url 'core:privacy' as footer_privacy_url %}
+<footer class="on-dark bg-dark text-on-dark">
+    <div class="container-page py-16 md:py-20">
+        <div class="flex flex-col gap-10 md:grid md:grid-cols-12 md:items-start md:gap-8">
+            <div class="md:col-span-6">
+                <a href="/" class="text-body-lg font-semibold text-on-dark">{{ SITE_NAME }}</a>
+                <p class="mt-2 text-small text-on-dark/70">
+                    {{ SITE_TAGLINE }}<br>
+                    Business Systems &amp; Automation
+                </p>
+            </div>
+            <nav aria-label="Footer" class="md:col-span-6 md:justify-self-end">
+                <ul class="grid grid-cols-2 gap-x-8 gap-y-3 md:flex md:flex-col md:gap-2">
+                    <li><a href="{{ footer_services_url }}" class="nav-link">Services</a></li>
+                    <li><a href="{{ footer_work_url }}" class="nav-link">Selected Work</a></li>
+                    <li><a href="{{ footer_contact_url }}" class="nav-link">Contact</a></li>
+                    <li><a href="{{ footer_privacy_url }}" class="nav-link">Privacy</a></li>
+                </ul>
+            </nav>
+        </div>
+        <p class="mt-12 border-t border-on-dark/15 pt-6 text-small text-on-dark/70">
+            &copy; {% now "Y" %} Eugene Holt &middot; South Africa
+        </p>
+    </div>
+</footer>

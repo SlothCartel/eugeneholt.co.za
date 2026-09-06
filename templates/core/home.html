@@ -3,6 +3,14 @@
 {% block title %}{{ SITE_NAME }} — Placeholder{% endblock %}
 
 {% block content %}
-<h1>Home</h1>
-<p>Phase 1 placeholder. Final homepage content is implemented in Phase 3.</p>
+<section class="section">
+    <div class="container-page">
+        {% include "partials/components/section-heading.html" with eyebrow="DESIGN SYSTEM" heading="Home" intro="Phase 1 placeholder. Final homepage content is implemented in Phase 3." class="mb-12" %}
+        <div class="grid gap-6 md:grid-cols-2">
+            {% include "partials/components/service-card.html" with number="01" number_label="COMPONENT" title="Service card" description="Reusable service-card foundation exercising the card, eyebrow and link components." link_href="/services/" link_label="Learn more" %}
+            {% include "partials/components/case-study-card.html" with category="COMPONENT / CASE STUDY CARD" title="Case-study card" summary="Reusable case-study-card foundation exercising metadata tags and the card link." capabilities=caps cta_href="/work/" %}
+        </div>
+    </div>
+</section>
+{% include "partials/cta.html" with eyebrow="COMPONENT / CTA SECTION" heading="Reusable CTA section" copy="Demonstration of the reusable dark CTA component." button_label="Free Consultation" button_href="/contact/" support="Placeholder-safe component copy." %}
 {% endblock %}

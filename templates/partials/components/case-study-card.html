@@ -1,0 +1,26 @@
+{% comment %} Case-study card foundation (spec §13, §26): category + title + summary +
+   capability tags + CTA. No screenshots, no browser frames. Designed so the
+   Selected Work page can feature 2–6 studies without redesign (Phase 5).
+
+   Usage:
+     {% include "partials/components/case-study-card.html"
+        with category="ENGINEERING / INTERNAL SYSTEM"
+             title="..." summary="..." capabilities=caps_list
+             cta_href="/work/..." cta_label="View case study" %}
+
+   `capabilities` is an iterable of short strings rendered as metadata tags. {% endcomment %}
+<article class="card flex flex-col gap-4">
+    <p class="font-mono text-small text-muted">{{ category }}</p>
+    <h3 class="text-h3 font-medium">{{ title }}</h3>
+    <p class="text-body text-muted">{{ summary }}</p>
+    {% if capabilities %}
+        <ul class="flex flex-wrap gap-2" aria-label="Capabilities">
+            {% for capability in capabilities %}
+                <li class="tag">{{ capability }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if cta_href %}
+        <a href="{{ cta_href }}" class="link-text mt-auto">{{ cta_label|default:"View case study" }} <span aria-hidden="true">&rarr;</span></a>
+    {% endif %}
+</article>

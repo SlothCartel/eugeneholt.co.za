@@ -1,0 +1,22 @@
+{% comment %} Form field component (spec §48, §50): label above the field, quiet white
+   input, optional helper copy below, validation errors below that.
+
+   Django 5.2 renders aria-invalid and aria-describedby automatically on bound
+   fields with errors, referencing "{{ field.auto_id }}_helptext" and
+   "{{ field.auto_id }}_error" — the ids used here MUST stay in sync with that
+   behaviour.
+
+   Forms must apply the .field class through widget attrs, e.g.
+       name = forms.CharField(widget=forms.TextInput(attrs={"class": "field"}))
+
+   `field` is a BoundField from a (bound) Django form. {% endcomment %}
+<div class="flex flex-col gap-2">
+    <label for="{{ field.auto_id }}" class="text-small font-medium">{{ field.label }}</label>
+    {{ field }}
+    {% if field.help_text %}
+        <p id="{{ field.auto_id }}_helptext" class="text-small text-muted">{{ field.help_text }}</p>
+    {% endif %}
+    {% if field.errors %}
+        {% include "partials/components/form-error.html" with field=field %}
+    {% endif %}
+</div>

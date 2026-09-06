@@ -1,0 +1,7 @@
+{% comment %} Error state component (spec §48, §50): validation message directly below
+   the field, linked through aria-describedby (id pattern matches Django 5.2's
+   automatic wiring: "{auto_id}_error"). Text and colour carry the meaning;
+   colour alone never signals the error. {% endcomment %}
+<p id="{{ field.auto_id }}_error" class="text-small font-medium text-error">
+    {{ field.errors|first }}
+</p>

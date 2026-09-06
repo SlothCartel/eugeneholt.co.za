@@ -1,0 +1,18 @@
+{% comment %} Service card foundation (spec §10, §44): 1px border, ~8px radius, generous
+   padding, small monospace numbered identifier. No shadow, no gradient.
+
+   Usage:
+     {% include "partials/components/service-card.html"
+        with number="01" number_label="BUSINESS SYSTEMS"
+             title="..." description="..."
+             link_href="/services/#..." link_label="Learn more" %}
+
+   `link_href`/`link_label` are optional; omit them for cards without a link. {% endcomment %}
+<article class="card flex flex-col gap-4 transition-colors duration-200">
+    <p class="font-mono text-small text-muted">{{ number }} / {{ number_label }}</p>
+    <h3 class="text-h3 font-medium">{{ title }}</h3>
+    <p class="text-body text-muted">{{ description }}</p>
+    {% if link_href %}
+        <a href="{{ link_href }}" class="link-text mt-auto">{{ link_label|default:"Learn more" }} <span aria-hidden="true">&rarr;</span></a>
+    {% endif %}
+</article>

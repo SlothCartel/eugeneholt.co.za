@@ -1,4 +1,318 @@
-/* Tailwind CSS entry point (Tailwind CSS 4.x, CSS-first configuration).
-   Design tokens and the visual system are defined in Phase 2; this file only
-   establishes the build pipeline for Phase 1. */
+/*
+   eugeneholt.co.za — global design system (Phase 2).
+
+   Tailwind CSS 4.x, CSS-first configuration. Every brand colour, font, radius,
+   container and type size is defined once in the @theme block below (spec §43–§46).
+   Do not introduce one-off colour values elsewhere; extend the tokens instead.
+
+   Layout conventions (spec §45):
+   - Page container:  max-w-content (1280px), padding 20/24/32/48px (mobile→large desktop).
+   - Reading width:   max-w-reading (768px) for long-form content.
+   - Section rhythm:  .section  → 72px mobile / 96px tablet / 120px desktop.
+   - Grid:            conceptual 12-column desktop grid; use grid-cols-12 directly
+                      where a layout needs columns. Keep layouts simple.
+*/
 @import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* Design tokens                                                       */
+/* ------------------------------------------------------------------ */
+
+@theme {
+    /* Colours (spec §43 — fixed palette) */
+    --color-background: #f6f5f1;      /* warm off-white page background */
+    --color-surface: #ffffff;        /* cards and forms */
+    --color-ink: #171816;            /* primary text */
+    --color-muted: #62645f;          /* secondary text / metadata */
+    --color-line: #d8d8d2;           /* fine borders */
+    --color-dark: #1b211e;           /* dark surface: consultation section, footer */
+    --color-on-dark: #f6f5f1;        /* text on dark surface */
+    --color-accent: #315c4c;         /* deep muted green: buttons, links, active states */
+    --color-accent-hover: #26493c;   /* accent hover */
+    --color-accent-light: #e5ece8;   /* subtle tags / highlighted info */
+    --color-error: #a63a36;
+    --color-success: #356747;
+
+    /* Typography (spec §42, §46) */
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
+
+    /* Containers → max-w-content / max-w-reading utilities */
+    --container-content: 1280px;
+    --container-reading: 48rem;     /* 768px, within the 720–780px reading range */
+
+    /* Type scale → text-h1 / text-h2 / text-h3 / text-body-lg / text-body /
+       text-small / text-eyebrow utilities (spec §46) */
+    --text-h1: clamp(3rem, 6vw, 5.5rem);
+    --text-h1--line-height: 1.02;
+    --text-h1--letter-spacing: -0.02em;
+    --text-h2: clamp(2rem, 4vw, 3.25rem);
+    --text-h2--line-height: 1.1;
+    --text-h2--letter-spacing: -0.01em;
+    --text-h3: 1.5rem;
+    --text-h3--line-height: 1.3;
+    --text-body-lg: 1.2rem;
+    --text-body-lg--line-height: 1.65;
+    --text-body: 1rem;
+    --text-body--line-height: 1.7;
+    --text-small: 0.875rem;
+    --text-small--line-height: 1.6;
+    --text-eyebrow: 0.8125rem;
+    --text-eyebrow--line-height: 1.4;
+    --text-eyebrow--letter-spacing: 0.08em;
+
+    /* Radii (spec §44): cards ~8px, buttons 6–8px */
+    --radius-card: 8px;
+    --radius-btn: 6px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Self-hosted fonts (spec §42 — no runtime font-CDN requests)          */
+/* Latin-subset woff2; OFL licences in static/fonts/.                   */
+/* ------------------------------------------------------------------ */
+
+@font-face {
+    font-family: "IBM Plex Sans";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "IBM Plex Sans";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("../fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "IBM Plex Sans";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("../fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
+}
+
+/* ------------------------------------------------------------------ */
+/* Base layer                                                          */
+/* ------------------------------------------------------------------ */
+
+@layer base {
+    body {
+        @apply bg-background font-sans text-body text-ink antialiased;
+    }
+
+    /* Global visible focus state (WCAG 2.2 AA). Overridden on dark surfaces
+       below so the ring stays visible against #1B211E. */
+    :focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+
+    .on-dark :focus-visible {
+        outline-color: var(--color-on-dark);
+    }
+
+    /* Subtle transitions only, and only for users who have not asked for
+       reduced motion (spec §44). */
+    @media (prefers-reduced-motion: no-preference) {
+        .btn,
+        .link-text,
+        nav a,
+        .field {
+            transition:
+                background-color 160ms ease,
+                border-color 160ms ease,
+                color 160ms ease,
+                translate 160ms ease;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduced) {
+        .btn,
+        .link-text,
+        nav a,
+        .field,
+        #site-header,
+        #mobile-menu {
+            transition: none;
+        }
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Component classes                                                   */
+/* ------------------------------------------------------------------ */
+
+@layer components {
+    /* Page container (spec §45): 1280px max, 20px mobile / 24px tablet /
+       32px desktop / 48px large desktop horizontal padding. */
+    .container-page {
+        @apply mx-auto w-full max-w-content px-5 md:px-6 lg:px-8 xl:px-12;
+    }
+
+    /* Long-form reading width (spec §45). */
+    .reading-width {
+        @apply mx-auto max-w-reading;
+    }
+
+    /* Section rhythm (spec §45): 72px mobile / 96px tablet / 120px desktop. */
+    .section {
+        @apply py-18 md:py-24 lg:py-30;
+    }
+
+    /* Eyebrow label (spec §42, §46): monospace, uppercase, tracked.
+       Add `on-dark` to the ancestor for light eyebrows. */
+    .eyebrow {
+        @apply font-mono text-eyebrow font-medium uppercase text-accent;
+    }
+
+    .on-dark .eyebrow {
+        @apply text-accent-light;
+    }
+
+    /* Buttons (spec §47). */
+    .btn {
+        @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-btn
+            font-sans text-small font-medium whitespace-nowrap;
+        padding: 12px 18px;
+    }
+
+    .btn-primary {
+        @apply bg-accent text-surface;
+    }
+
+    .btn-primary:hover {
+        @apply bg-accent-hover;
+        translate: 0 -1px;
+    }
+
+    .btn-secondary {
+        @apply border border-line bg-transparent text-ink;
+    }
+
+    .btn-secondary:hover {
+        @apply border-ink bg-surface;
+    }
+
+    /* Disabled state for <button disabled> and aria-disabled anchors. */
+    .btn:disabled,
+    .btn[aria-disabled="true"] {
+        @apply cursor-not-allowed opacity-50;
+        translate: 0 0;
+    }
+
+    /* Navigation links (header + footer). Muted by default, ink when hovered
+       or current (spec §8). */
+    .nav-link {
+        @apply font-sans text-small font-medium text-muted;
+    }
+
+    .nav-link:hover {
+        @apply text-ink;
+    }
+
+    .nav-link[aria-current="page"] {
+        @apply text-ink;
+    }
+
+    .on-dark .nav-link {
+        @apply text-on-dark/75;
+    }
+
+    .on-dark .nav-link:hover,
+    .on-dark .nav-link[aria-current="page"] {
+        @apply text-on-dark;
+    }
+
+    /* Text link (spec §47): underline on hover, accent colour. */
+    .link-text {
+        @apply text-accent underline decoration-1 underline-offset-4;
+    }
+
+    .link-text:hover {
+        @apply text-accent-hover decoration-accent-hover;
+    }
+
+    .on-dark .link-text {
+        @apply text-accent-light;
+    }
+
+    .on-dark .link-text:hover {
+        @apply decoration-on-dark;
+    }
+
+    /* Cards (spec §10, §44): 1px border, ~8px radius, no shadow. */
+    .card {
+        @apply rounded-card border border-line bg-surface p-6 md:p-8;
+    }
+
+    .card:hover {
+        @apply border-muted;
+    }
+
+    /* Small monospace metadata tag (spec §43 light-accent usage). */
+    .tag {
+        @apply rounded-btn bg-accent-light px-2 py-0.5 font-mono text-small font-normal
+            text-ink;
+    }
+
+    /* Form fields (spec §48): white, 1px border, 8px radius, 48px min height,
+       labels above, 2px accent focus ring. */
+    .field {
+        @apply w-full rounded-card border border-line bg-surface px-3.5 py-3
+            font-sans text-body text-ink placeholder:text-muted focus:outline-2
+            focus:outline-offset-0 focus:outline-accent focus:border-accent;
+        min-height: 48px;
+    }
+
+    textarea.field {
+        min-height: 140px;
+    }
+
+    .field[aria-invalid="true"] {
+        @apply border-error focus:border-error focus:outline-error;
+    }
+
+    /* Header shell (spec §8): sticky; `.is-scrolled` adds the 1px bottom
+       border and subtle backdrop treatment once the user has scrolled.
+       Browsers without backdrop-filter keep the slightly translucent
+       background. */
+    #site-header {
+        @apply sticky top-0 z-40 bg-background/95;
+    }
+
+    @supports (backdrop-filter: blur(1px)) {
+        #site-header {
+            @apply bg-background/80 backdrop-blur-sm;
+        }
+    }
+
+    #site-header.is-scrolled {
+        @apply border-b border-line;
+    }
+
+    /* Skip-to-content link: hidden until focused. */
+    .skip-link {
+        @apply absolute top-2 left-2 z-50 -translate-y-20 rounded-btn bg-dark px-4 py-2
+            text-small text-on-dark focus:translate-y-0;
+    }
+}

@@ -1,0 +1,37 @@
+{% comment %} Mobile navigation (spec §7–§8): wordmark lives in base.html; this partial
+   holds the menu toggle and the expandable panel (Home / Services /
+   Selected Work / Contact / Free Consultation). Hidden at lg and above.
+
+   Progressive enhancement: the panel is rendered open in the markup so the
+   site remains fully navigable without JavaScript. app.js collapses it on
+   load and takes over open/close behaviour. {% endcomment %}
+{% url 'core:home' as nav_home_url %}
+{% url 'core:services' as nav_services_url %}
+{% url 'core:work' as nav_work_url %}
+{% url 'contact:contact' as nav_contact_url %}
+<div class="lg:hidden">
+    <button id="menu-toggle" type="button" aria-expanded="true" aria-controls="mobile-menu"
+            class="inline-flex min-h-12 min-w-12 items-center justify-center rounded-btn border border-line bg-surface p-2.5 text-ink"
+            aria-label="Menu">
+        <svg class="icon-close size-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+        </svg>
+        <svg class="icon-open size-5 hidden" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" x2="20" y1="6" y2="6" />
+            <line x1="4" x2="20" y1="12" y2="12" />
+            <line x1="4" x2="20" y1="18" y2="18" />
+        </svg>
+    </button>
+    <nav id="mobile-menu" aria-label="Mobile" class="border-t border-line bg-background">
+        <ul class="container-page flex flex-col py-2">
+            <li><a href="{{ nav_home_url }}" class="nav-link block py-3"{% if request.path == nav_home_url %} aria-current="page"{% endif %}>Home</a></li>
+            <li><a href="{{ nav_services_url }}" class="nav-link block py-3"{% if request.path == nav_services_url %} aria-current="page"{% endif %}>Services</a></li>
+            <li><a href="{{ nav_work_url }}" class="nav-link block py-3"{% if request.path == nav_work_url %} aria-current="page"{% endif %}>Selected Work</a></li>
+            <li><a href="{{ nav_contact_url }}" class="nav-link block py-3"{% if request.path == nav_contact_url %} aria-current="page"{% endif %}>Contact</a></li>
+            <li class="py-3">
+                <a href="{{ nav_contact_url }}" class="btn btn-primary w-full">Free Consultation</a>
+            </li>
+        </ul>
+    </nav>
+</div>

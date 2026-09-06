@@ -3,6 +3,11 @@
 {% block title %}{{ SITE_NAME }} — Placeholder{% endblock %}
 
 {% block content %}
-<h1>Contact</h1>
-<p>Phase 1 placeholder. The contact form and enquiry workflow are implemented in Phase 6.</p>
+<section class="section">
+    <div class="container-page">
+        {% include "partials/components/eyebrow.html" with label="PLACEHOLDER" %}
+        <h1 class="mt-3 text-h1 font-medium">Contact</h1>
+        <p class="mt-6 max-w-reading text-body-lg text-muted">Phase 1 placeholder. The contact form and enquiry workflow are implemented in Phase 6.</p>
+    </div>
+</section>
 {% endblock %}
