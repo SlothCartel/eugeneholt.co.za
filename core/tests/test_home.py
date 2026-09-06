@@ -193,7 +193,7 @@ class TestHomepageNonRegression:
 
 
 @pytest.mark.django_db
-class TestCaseStudyPlaceholderRoutes:
+class TestCaseStudyRoutes:
     def test_canonical_case_study_routes_resolve(self, client):
         for url, title in [
             ("/work/engineering-document-workflow-system/", "Engineering Document &amp; Workflow System"),
@@ -205,6 +205,6 @@ class TestCaseStudyPlaceholderRoutes:
             assert title in html
             assert html.count("<h1") == 1
 
-    def test_placeholder_routes_use_canonical_names(self, client):
+    def test_case_study_routes_use_canonical_names(self, client):
         assert reverse("core:case-study-engineering-document") == "/work/engineering-document-workflow-system/"
         assert reverse("core:case-study-sales-engineering") == "/work/sales-engineering-platform/"

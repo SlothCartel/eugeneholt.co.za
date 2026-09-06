@@ -1,11 +1,11 @@
 """Views for the core app.
 
-Homepage context (Phase 3) and services-page context (Phase 4) hold the
-final approved spec copy as structured data so templates loop over
-reusable components. Case-study routes are canonical placeholders pending
-Phase 5 content.
+Homepage context (Phase 3), services-page context (Phase 4) and the
+Selected Work / case-study context (Phase 5) hold the final approved spec
+copy as structured data so templates loop over reusable components.
 """
 
+from django.http import Http404
 from django.shortcuts import render
 
 # Free initial consultation body (spec §11).
@@ -231,18 +231,157 @@ SERVICES_PAGE = {
 }
 
 
+# ---------------------------------------------------------------------
+# Selected Work (Phase 5, spec §23–§26). All copy below is the final
+# approved spec copy, verbatim. Case studies are version-controlled data:
+# a future case study is a new dict plus one URL line — no CMS, no model.
+# ---------------------------------------------------------------------
+
+WORK_PAGE = {
+    "eyebrow": "SELECTED WORK",
+    "heading": "Examples of systems built around real business processes.",
+    "intro": "These case studies focus on the problem, the system and my involvement rather than screenshots or technology demonstrations.",
+}
+
+CASE_STUDY_ENGINEERING_DOC = {
+    "slug": "engineering-document-workflow-system",
+    "category": "ENGINEERING / INTERNAL BUSINESS SYSTEM",
+    "title": "Engineering Document & Workflow System",
+    "summary": "A bespoke internal platform designed to centralise engineering project information, document workflows, approvals and operational records.",
+    "sections": [
+        {
+            "heading": "Context",
+            "paragraphs": [
+                "Engineering work often produces a large amount of structured project information, calculations, documentation and review history. When those processes are distributed across spreadsheets, files and manual administration, maintaining consistency becomes increasingly difficult.",
+            ],
+        },
+        {
+            "heading": "The Problem",
+            "paragraphs": [
+                "The internal workflow required a central system capable of bringing project information, engineering processes and generated documentation into a consistent environment.",
+                "The solution also needed to support real production use, controlled access and continued development as requirements evolved.",
+            ],
+        },
+        {
+            "heading": "The Solution",
+            "paragraphs": [
+                "I designed and developed a web-based engineering document and workflow system around the organisation's existing operational requirements.",
+                "The platform centralises project data and supports structured engineering workflows, generated documents, approval processes, audit history and other operational tooling.",
+            ],
+        },
+        {
+            "heading": "My Involvement",
+            "paragraphs": [
+                "I am responsible for the system across the full lifecycle, including requirements analysis, architecture, backend development, frontend implementation, database design, deployment, infrastructure and ongoing maintenance.",
+            ],
+        },
+        {
+            "heading": "Outcome",
+            "paragraphs": [
+                "The platform provides a central environment for processes that would otherwise depend on a combination of manual administration, disconnected information and document-based workflows.",
+                "It remains an actively developed production system, allowing functionality to evolve alongside the organisation's operational requirements.",
+            ],
+        },
+    ],
+    "capabilities": [
+        "project and engineering data management",
+        "document generation",
+        "structured approval workflows",
+        "audit and change history",
+        "user access controls",
+        "operational administration",
+        "production deployment and backups",
+    ],
+    "tech_note": "Python / Django / PostgreSQL / HTMX / Docker / Linux",
+    "cta": {
+        "heading": "Have a similar internal process?",
+        "label": "Discuss it with me",
+        "href": "/contact/",
+    },
+}
+
+# Client-anonymous by design (spec §25): no client or company name, no
+# identifying URLs, branding, pricing, internal names, dates or metrics.
+CASE_STUDY_SALES_ENGINEERING = {
+    "slug": "sales-engineering-platform",
+    "category": "ENGINEERING / SALES & TECHNICAL PLATFORM",
+    "title": "Sales & Engineering Platform",
+    "summary": "A production platform combining project management, technical product selection, pricing, automated reporting and controlled external workflows.",
+    "sections": [
+        {
+            "heading": "Context",
+            "paragraphs": [
+                "The business process combines commercial and technical work. Users need to manage projects, select appropriate products, apply business and engineering rules, generate technical documentation and produce pricing information from the same underlying data.",
+            ],
+        },
+        {
+            "heading": "The Problem",
+            "paragraphs": [
+                "Managing these workflows across separate tools creates duplication and makes it difficult to maintain a consistent source of project, product and pricing information.",
+            ],
+        },
+        {
+            "heading": "The Solution",
+            "paragraphs": [
+                "I built and continue to develop a bespoke web platform that brings the commercial and engineering workflows into one system.",
+                "The platform supports internal staff as well as controlled external workflows, with permissions and available functionality changing according to the user's role and access context.",
+            ],
+        },
+        {
+            "heading": "My Involvement",
+            "paragraphs": [
+                "My involvement covers system design, application architecture, backend and frontend development, data modelling, report generation, deployment, infrastructure, maintenance and ongoing feature development.",
+            ],
+        },
+        {
+            "heading": "Outcome",
+            "paragraphs": [
+                "The system provides a single platform for workflows that span sales, technical product selection, pricing and documentation.",
+                "It continues to operate as a live production application and is developed further as business requirements change.",
+            ],
+        },
+    ],
+    "capabilities": [
+        "project management",
+        "technical product selection",
+        "engineering business rules",
+        "pricing logic",
+        "automated datasheet generation",
+        "pricing and reporting workflows",
+        "internal and external access modes",
+        "role-based permissions",
+        "production infrastructure and backups",
+    ],
+    "tech_note": "Python / Django / PostgreSQL / HTMX / Docker / Linux / Nginx",
+    "cta": {
+        "heading": None,
+        "label": "Discuss a similar system",
+        "href": "/contact/",
+    },
+}
+
+CASE_STUDIES_BY_SLUG = {
+    CASE_STUDY_ENGINEERING_DOC["slug"]: CASE_STUDY_ENGINEERING_DOC,
+    CASE_STUDY_SALES_ENGINEERING["slug"]: CASE_STUDY_SALES_ENGINEERING,
+}
+
+
 def work(request):
-    return render(request, "core/work.html")
+    """Selected Work index (spec §23)."""
+    return render(
+        request,
+        "core/work.html",
+        {"page": WORK_PAGE, "case_studies": CASE_STUDIES},
+    )
+
+
+def case_study(request, slug):
+    """Shared case-study page (spec §24–§25). Canonical Phase 3 routes."""
+    study = CASE_STUDIES_BY_SLUG.get(slug)
+    if study is None:
+        raise Http404(f"No case study with slug '{slug}'.")
+    return render(request, "core/case_study.html", {"study": study})
 
 
 def privacy(request):
     return render(request, "core/privacy.html")
-
-
-def case_study_placeholder(title):
-    """Return a view rendering the shared canonical case-study placeholder."""
-
-    def placeholder(request):
-        return render(request, "core/case_study_placeholder.html", {"title": title})
-
-    return placeholder

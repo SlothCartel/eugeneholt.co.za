@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% comment %}
+   Shared case-study page (Phase 5, spec §24–§25). Rendered from a
+   structured study dict supplied by core.views so both — and any future —
+   case studies share one template. Structure per spec:
+   header (category / H1 / summary) → Context → The Problem → The Solution
+   → Key Capabilities → My Involvement → Outcome → Technical Note → CTA.
+
+   Long-form sections sit at the reading width; the header uses the wider
+   composition established by the page heroes. Technology appears only in
+   the understated technical note; no screenshots, frames or logos.
+{% endcomment %}
+
+{% block title %}{{ study.title }} | Eugene Holt{% endblock %}
+
+{% block content %}
+{# ------------------------------------------------------------------ #}
+{# Header: category, title, summary. Wider composition; one H1.        #}
+{# ------------------------------------------------------------------ #}
+<section aria-labelledby="case-study-heading">
+    <div class="container-page py-12 md:py-24">
+        <a href="/work/" class="link-text inline-block text-small"><span aria-hidden="true">&larr;</span> Selected work</a>
+        <div class="mt-6 max-w-[60rem]">
+            <p class="eyebrow">{{ study.category }}</p>
+            <h1 id="case-study-heading" class="mt-4 text-[clamp(3rem,4.8vw,4.5rem)] leading-[1.02] font-medium tracking-[-0.02em]">{{ study.title }}</h1>
+            <p class="mt-6 max-w-reading text-body-lg text-muted">{{ study.summary }}</p>
+        </div>
+    </div>
+</section>
+
+{# ------------------------------------------------------------------ #}
+{# Long-form body: narrative sections at reading width.                #}
+{# ------------------------------------------------------------------ #}
+<section class="border-t border-line">
+    <div class="container-page">
+        <div class="max-w-reading py-14 md:py-18">
+            {% for section in study.sections %}
+                <div{% if not forloop.first %} class="mt-12 md:mt-16"{% endif %}>
+                    <h2 class="text-h3 font-medium">{{ section.heading }}</h2>
+                    <div class="mt-4 space-y-4 text-muted">
+                        {% for paragraph in section.paragraphs %}
+                            <p class="text-body">{{ paragraph }}</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+
+            {# Key capabilities: restrained hairline list, scannable. #}
+            <div class="mt-12 md:mt-16">
+                <h3 class="font-mono text-eyebrow font-medium uppercase text-muted">Key capabilities</h3>
+                <ul class="mt-4 grid gap-x-8 sm:grid-cols-2">
+                    {% for capability in study.capabilities %}
+                        <li class="border-t border-line py-3 text-body{% if forloop.last %} last:border-b border-line{% endif %}">{{ capability }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            {# Technical note: deliberately understated, visually secondary. #}
+            <div class="mt-12 md:mt-16">
+                <h3 class="font-mono text-eyebrow font-medium uppercase text-muted">Technical note</h3>
+                <p class="mt-3 font-mono text-small text-muted">{{ study.tech_note }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ------------------------------------------------------------------ #}
+{# CTA: natural continuation of the case study, leading to /contact/.  #}
+{# ------------------------------------------------------------------ #}
+<section class="border-t border-line">
+    <div class="container-page">
+        <div class="max-w-reading py-14 md:py-18">
+            {% if study.cta.heading %}
+                <h2 class="text-h3 font-medium">{{ study.cta.heading }}</h2>
+            {% endif %}
+            <div class="{% if study.cta.heading %}mt-6{% else %}mt-2{% endif %}">
+                {% include "partials/components/button.html" with href=study.cta.href label=study.cta.label %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
