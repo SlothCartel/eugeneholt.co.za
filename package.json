@@ -1,0 +1,13 @@
+{
+    "name": "eugeneholt-co-za",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Frontend tooling for eugeneholt.co.za (Tailwind CSS compilation).",
+    "scripts": {
+        "build:css": "tailwindcss -i ./static/src/app.css -o ./static/dist/app.css --minify"
+    },
+    "devDependencies": {
+        "@tailwindcss/cli": "^4.1.18",
+        "tailwindcss": "^4.1.18"
+    }
+}

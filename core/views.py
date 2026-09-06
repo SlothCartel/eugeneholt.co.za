@@ -1,0 +1,23 @@
+"""Placeholder views for Phase 1.
+
+Final page content and design are implemented in later phases; these views
+exist to establish the route structure and return 200.
+"""
+
+from django.shortcuts import render
+
+
+def home(request):
+    return render(request, "core/home.html")
+
+
+def services(request):
+    return render(request, "core/services.html")
+
+
+def work(request):
+    return render(request, "core/work.html")
+
+
+def privacy(request):
+    return render(request, "core/privacy.html")

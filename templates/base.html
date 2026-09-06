@@ -1,0 +1,24 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'dist/app.css' %}">
+</head>
+<body>
+    <header>
+        <nav aria-label="Main navigation">
+            <a href="/">{{ SITE_NAME }}</a>
+            <ul>
+                <li><a href="{% url 'core:services' %}">Services</a></li>
+                <li><a href="{% url 'core:work' %}">Selected Work</a></li>
+                <li><a href="{% url 'contact:contact' %}">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main id="main-content">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
