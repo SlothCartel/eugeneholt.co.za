@@ -1,8 +1,9 @@
 """Views for the core app.
 
-Homepage context (Phase 3) holds the final approved spec copy (§9–§15) as
-structured data so templates loop over reusable components. Case-study
-routes are canonical placeholders pending Phase 5 content.
+Homepage context (Phase 3) and services-page context (Phase 4) hold the
+final approved spec copy as structured data so templates loop over
+reusable components. Case-study routes are canonical placeholders pending
+Phase 5 content.
 """
 
 from django.shortcuts import render
@@ -118,7 +119,116 @@ def home(request):
 
 
 def services(request):
-    return render(request, "core/services.html")
+    """Services page (spec §16–§22)."""
+    return render(request, "core/services.html", {"page": SERVICES_PAGE})
+
+
+# Services page (spec §16–§22). All copy below is the final approved spec
+# copy, verbatim.
+SERVICES_PAGE = {
+    "hero": {
+        "eyebrow": "SERVICES",
+        "heading": "Software designed around the way your business operates.",
+        "paragraphs": [
+            "I help businesses replace inefficient manual processes, unsuitable generic tools and fragmented workflows with software built around their actual requirements.",
+            "The starting point is always the business problem. The technology comes afterwards.",
+        ],
+        "cta_label": "Book a free consultation",
+        "cta_href": "/contact/",
+    },
+    "services": [
+        {
+            "number": "01",
+            "id": "business-systems",
+            "title": "Custom Business Systems",
+            "description": "When an important business process has become too complicated for spreadsheets, email and generic software, a purpose-built system can bring the workflow, data and business rules into one place.",
+            "suitable_for": [
+                "project and job management",
+                "customer and account workflows",
+                "internal operational platforms",
+                "role-based internal tools",
+                "dashboards and structured operational data",
+                "specialised administration systems",
+                "business processes that do not fit generic SaaS products",
+            ],
+            "situation": "Your business already has a working process, but the software supporting it is fragmented, manual or increasingly difficult to manage.",
+            "provides": "I work with you to understand the existing process, identify what should be preserved or improved, and build the system around those requirements.",
+        },
+        {
+            "number": "02",
+            "id": "automation",
+            "title": "Process & Workflow Automation",
+            "description": "Repetitive work is often a sign that the process, rather than the employee, needs better tooling.",
+            "suitable_for": [
+                "automated document generation",
+                "report generation",
+                "approval workflows",
+                "recurring data processing",
+                "structured hand-offs between teams",
+                "pricing and quotation workflows",
+                "integration between existing systems",
+                "administrative processes with predictable rules",
+            ],
+            "situation": "Employees repeatedly copy data, assemble documents, perform the same checks or move information between systems.",
+            "provides": "I identify which parts of the workflow can be automated safely and build the automation into a process that remains understandable and maintainable.",
+        },
+        {
+            "number": "03",
+            "id": "technical-software",
+            "title": "Technical & Engineering Software",
+            "description": "Some business processes are difficult to solve with generic software because the workflow depends on technical rules, calculations or specialised domain knowledge.",
+            "suitable_for": [
+                "engineering calculations",
+                "technical product-selection systems",
+                "configuration logic",
+                "pricing engines",
+                "rules-based workflows",
+                "technical reports and datasheets",
+                "structured engineering data",
+                "specialised internal tooling",
+            ],
+            "situation": "Important technical logic currently lives in spreadsheets, formulas, documents or the knowledge of individual employees.",
+            "provides": "I translate those rules into maintainable software while working directly with the people who understand the underlying technical process.",
+        },
+        {
+            "number": "04",
+            "id": "existing-systems",
+            "title": "Existing System Improvement",
+            "description": "Replacing an existing application is not always the right answer. Sometimes the better investment is to improve what already works.",
+            "suitable_for": [
+                "adding functionality to existing systems",
+                "replacing fragile parts of an application",
+                "improving performance",
+                "production reliability work",
+                "modernising workflows",
+                "database and data-model improvements",
+                "integrations",
+                "deployment and infrastructure improvements",
+            ],
+            "situation": "The existing system provides business value but has become difficult to maintain, extend or operate reliably.",
+            "provides": "I assess the current system and focus on changes that improve its usefulness without introducing unnecessary redevelopment.",
+        },
+    ],
+    "focused": {
+        "heading": "A focused service, not generic IT outsourcing.",
+        "paragraphs": [
+            "My work is centred on business software and the processes around it. I do not position myself as a general IT support provider, marketing agency or commodity website builder.",
+            "Where a project requires adjacent infrastructure, deployment or integration work, I can handle that as part of delivering the software.",
+        ],
+    },
+    "consultation": {
+        "eyebrow": "START HERE",
+        "heading": "The first conversation is free.",
+        "paragraphs": [
+            "The initial consultation is a working session of up to one hour.",
+            "We will discuss the process you want to improve, how it currently works, where the friction is and what an appropriate solution might look like.",
+            "There is no requirement to proceed with custom development.",
+            "If existing software already solves the problem adequately, or if I believe custom software would be a poor investment, I will say so.",
+        ],
+        "cta_label": "Book a free consultation",
+        "cta_href": "/contact/",
+    },
+}
 
 
 def work(request):
