@@ -1,12 +1,21 @@
 """Phase 6 view/workflow tests: GET rendering, valid POST persistence with
 privacy/IP metadata, Post/Redirect/Get, invalid POST behaviour, success-page
-safety and CSRF enforcement (spec §27–§30)."""
+safety and CSRF enforcement (spec §27–§30).
+
+Phase 9: valid-POST helpers mint a signed form token (the Phase 9 time trap)
+so these regression tests exercise the ordinary validation/persistence paths.
+Exhaustive anti-spam behaviour is covered in test_antispam.py.
+"""
+
+from datetime import timedelta
 
 import pytest
-from django.core import mail
+from django.core import mail, signing
 from django.test import Client
 from django.urls import reverse
+from django.utils import timezone
 
+from contact import antispam
 from contact.models import ContactSubmission
 from contact.services import hash_ip
 
@@ -27,11 +36,27 @@ def valid_post_data():
     }
 
 
+def make_form_token(ip="127.0.0.1", age_seconds=60):
+    """Mint a valid signed form token rendered `age_seconds` ago for `ip`."""
+    rendered_at = timezone.now() - timedelta(seconds=age_seconds)
+    return signing.TimestampSigner(salt=antispam.TOKEN_SALT).sign(
+        f"{rendered_at.isoformat()}|{hash_ip(ip)}"
+    )
+
+
+def with_token(data):
+    """Return a copy of `data` carrying a valid signed form token."""
+    payload = dict(data)
+    payload.setdefault("form_token", make_form_token())
+    return payload
+
+
 def post_contact(data=None, **client_kwargs):
+    payload = with_token(valid_post_data() if data is None else data)
     client = Client(**client_kwargs)
     return client.post(
         reverse("contact:contact"),
-        data=valid_post_data() if data is None else data,
+        data=payload,
         HTTP_USER_AGENT=VALID_USER_AGENT,
     )
 
@@ -274,7 +299,7 @@ class TestInvalidPost:
     def test_missing_required_fields_render_errors(self, client, field, error_fragment):
         data = valid_post_data()
         data.pop(field)
-        response = client.post(reverse("contact:contact"), data=data)
+        response = client.post(reverse("contact:contact"), data=with_token(data))
         assert response.status_code == 200
         html = response.content.decode()
         assert error_fragment in html
@@ -283,7 +308,7 @@ class TestInvalidPost:
     def test_invalid_email_rejected(self, client):
         data = valid_post_data()
         data["email"] = "not-an-email"
-        response = client.post(reverse("contact:contact"), data=data)
+        response = client.post(reverse("contact:contact"), data=with_token(data))
         assert response.status_code == 200
         assert "Enter a valid email address." in response.content.decode()
         assert ContactSubmission.objects.count() == 0
@@ -292,7 +317,7 @@ class TestInvalidPost:
         data = valid_post_data()
         data["name"] = "   "
         data["problem"] = " \n\t"
-        response = client.post(reverse("contact:contact"), data=data)
+        response = client.post(reverse("contact:contact"), data=with_token(data))
         assert response.status_code == 200
         assert ContactSubmission.objects.count() == 0
 
@@ -310,14 +335,14 @@ class TestInvalidPost:
     def test_maximum_length_exceeded_rejected(self, client, field, length):
         data = valid_post_data()
         data[field] = "a" * length
-        response = client.post(reverse("contact:contact"), data=data)
+        response = client.post(reverse("contact:contact"), data=with_token(data))
         assert response.status_code == 200
         assert ContactSubmission.objects.count() == 0
 
     def test_error_rendered_with_its_field(self, client):
         data = valid_post_data()
         data["email"] = "not-an-email"
-        response = client.post(reverse("contact:contact"), data=data)
+        response = client.post(reverse("contact:contact"), data=with_token(data))
         html = response.content.decode()
         assert 'id="id_email_error"' in html
         assert 'aria-describedby="id_email_error"' in html or (
@@ -327,7 +352,7 @@ class TestInvalidPost:
     def test_valid_values_survive_invalid_submission(self, client):
         data = valid_post_data()
         data["company"] = ""  # company invalid; everything else valid
-        response = client.post(reverse("contact:contact"), data=data)
+        response = client.post(reverse("contact:contact"), data=with_token(data))
         html = response.content.decode()
         assert response.status_code == 200
         assert 'value="John Smith"' in html
@@ -339,13 +364,13 @@ class TestInvalidPost:
     def test_optional_values_survive_invalid_submission(self, client):
         data = valid_post_data()
         data["problem"] = ""
-        response = client.post(reverse("contact:contact"), data=data)
+        response = client.post(reverse("contact:contact"), data=with_token(data))
         assert "We manufacture industrial pumps." in response.content.decode()
 
     def test_no_email_sent_on_invalid_post(self, client):
         data = valid_post_data()
         data["name"] = ""
-        client.post(reverse("contact:contact"), data=data)
+        client.post(reverse("contact:contact"), data=with_token(data))
         assert len(mail.outbox) == 0
 
 

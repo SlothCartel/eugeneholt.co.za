@@ -10,6 +10,39 @@ from django.core.validators import MaxLengthValidator
 from django.db import models
 
 
+class ContactAttempt(models.Model):
+    """One contact-form POST attempt, for per-hashed-IP rate limiting (Phase 9).
+
+    Deliberate minimal schema addition (spec §61 rate limiting): the site runs
+    multiple Gunicorn workers against one shared SQLite database, so a
+    process-local cache would not give consistent enforcement. Exactly one row
+    is written per contact POST (successful or rejected), and rows older than
+    the configured window are pruned on each contact POST. The table stores
+    only the salted hashed IP (same Phase 6 hash_ip() identity), the attempt
+    time and the success flag — no raw IP, no form content, no user agent.
+    """
+
+    ip_hash = models.CharField(
+        max_length=64,
+        help_text="Salted one-way hash of the client IP; raw IPs are never stored.",
+    )
+    attempted_at = models.DateTimeField(
+        auto_now_add=True,
+        help_text="When the POST attempt was received.",
+    )
+    successful = models.BooleanField(
+        default=False,
+        help_text="Whether the attempt was saved as a ContactSubmission.",
+    )
+
+    class Meta:
+        indexes = [models.Index(fields=["ip_hash", "attempted_at"])]
+
+    def __str__(self):
+        outcome = "successful" if self.successful else "rejected"
+        return f"{self.ip_hash[:12]}… ({outcome} at {self.attempted_at:%Y-%m-%d %H:%M})"
+
+
 class SubmissionStatus(models.TextChoices):
     """Enquiry lifecycle statuses (spec §33)."""
 

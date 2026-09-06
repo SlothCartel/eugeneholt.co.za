@@ -122,6 +122,39 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # production value is finalised in Phase 9 via DJANGO_PRIVACY_NOTICE_VERSION.
 PRIVACY_NOTICE_VERSION = os.environ.get("DJANGO_PRIVACY_NOTICE_VERSION", "2026-09-01")
 
+# Anti-spam configuration (Phase 9, spec §61).
+# Minimum plausible form completion time in seconds; submissions completed
+# faster than this (measured server-side against the signed render timestamp)
+# are rejected. Spec §61 gives "under approximately 2 seconds" as the example.
+CONTACT_MIN_SUBMISSION_SECONDS = float(
+    os.environ.get("DJANGO_CONTACT_MIN_SUBMISSION_SECONDS", "2")
+)
+
+# Signed form-timing token lifetime in seconds (12 hours). Intentional and
+# documented: a valid form left open longer must be reloaded to obtain a fresh
+# signed token; the rejection is recoverable and does not create an enquiry.
+CONTACT_FORM_TOKEN_MAX_AGE_SECONDS = int(
+    os.environ.get("DJANGO_CONTACT_FORM_TOKEN_MAX_AGE_SECONDS", str(12 * 3600))
+)
+
+# Per-hashed-IP rate limits (spec §61): at most 5 successful submissions and
+# at most 15 POST attempts per rolling window, per hashed IP. Backed by the
+# shared ContactAttempt ledger table so enforcement is consistent across
+# multiple Gunicorn workers (process-local caches are deliberately not used).
+CONTACT_RATE_LIMIT_WINDOW_SECONDS = int(
+    os.environ.get("DJANGO_CONTACT_RATE_LIMIT_WINDOW_SECONDS", "3600")
+)
+CONTACT_RATE_LIMIT_MAX_SUCCESSFUL = int(
+    os.environ.get("DJANGO_CONTACT_RATE_LIMIT_MAX_SUCCESSFUL", "5")
+)
+CONTACT_RATE_LIMIT_MAX_ATTEMPTS = int(
+    os.environ.get("DJANGO_CONTACT_RATE_LIMIT_MAX_ATTEMPTS", "15")
+)
+
+# Retention (Phase 9, spec §59): non-client/closed enquiries older than this
+# are eligible for deletion by purge_old_contact_submissions.
+CONTACT_RETENTION_DAYS = int(os.environ.get("DJANGO_CONTACT_RETENTION_DAYS", "365"))
+
 # Salt for the one-way contact-submission IP hash (spec §33). Server-side
 # configuration only — never a hard-coded public value. Production sets
 # DJANGO_IP_HASH_SALT via the environment; local development falls back to a

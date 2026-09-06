@@ -1,13 +1,124 @@
 {% extends "base.html" %}
 
-{% block title %}{{ SITE_NAME }} — Placeholder{% endblock %}
+{% comment %}
+   Privacy Policy (Phase 9, spec §58). Eleven numbered sections per the spec,
+   plain-language professional tone, displayed effective date derived from the
+   canonical privacy notice version recorded with every enquiry.
+
+   Two documented truthful adjustments to the spec draft (Phase 8 deferred):
+   - §5 Notifications: no automated notification is currently sent, so the
+     wording states the actual current processing instead of implying an
+     active notification service. Must be reviewed again when Phase 8 lands.
+   - §7 Sharing: notification infrastructure is not listed as a processor
+     because none is currently in use.
+
+   No cookie banner (§56); no analytics/tracking claims; no processor is
+   claimed that is not in use. No public privacy email exists yet — the
+   launch checklist (§78) requires one before release; nothing is invented.
+{% endcomment %}
+
+{% block title %}Privacy Policy | Eugene Holt{% endblock %}
 
 {% block content %}
-<section class="section">
-    <div class="container-page">
-        {% include "partials/components/eyebrow.html" with label="PLACEHOLDER" %}
-        <h1 class="mt-3 text-h1 font-medium">Privacy Policy</h1>
-        <p class="mt-6 max-w-reading text-body-lg text-muted">Phase 1 placeholder. Final privacy policy content is implemented in Phase 9.</p>
+<section aria-labelledby="privacy-heading" class="border-b border-line">
+    <div class="container-page py-12 md:py-24">
+        <div class="max-w-[60rem]">
+            {% include "partials/components/eyebrow.html" with label="PRIVACY POLICY" %}
+            <h1 id="privacy-heading" class="mt-4 text-[clamp(3rem,4.8vw,4.5rem)] leading-[1.02] font-medium tracking-[-0.02em]">Privacy Policy</h1>
+            <p class="mt-6 text-small text-muted">Last updated: {{ privacy_effective_date }}</p>
+        </div>
+    </div>
+</section>
+
+<section aria-label="Privacy policy details" class="bg-surface">
+    <div class="container-page py-14 md:py-18">
+        <div class="max-w-reading space-y-12">
+
+            <div class="space-y-3">
+                <h2 class="text-h3 font-medium">1. Who is responsible for your information?</h2>
+                <p class="text-body text-muted">This website is operated by Eugene Holt in South Africa.</p>
+                <p class="text-body text-muted">For purposes of the Protection of Personal Information Act 4 of 2013 (POPIA), Eugene Holt is the responsible party for personal information collected through this website.</p>
+                <p class="text-body text-muted">Privacy enquiries can be submitted through the contact details provided on this website.</p>
+            </div>
+
+            <div class="space-y-3">
+                <h2 class="text-h3 font-medium">2. Information I collect</h2>
+                <p class="text-body text-muted">When you submit the contact form, I may collect:</p>
+                <ul class="list-disc space-y-2 pl-6 text-body text-muted">
+                    <li>your name</li>
+                    <li>your company name</li>
+                    <li>your email address</li>
+                    <li>information about your company</li>
+                    <li>information about the process, project or problem you describe</li>
+                    <li>information about tools or systems you currently use</li>
+                    <li>basic technical information required for security and abuse prevention: a one-way hashed record of your IP address (your raw IP address is never stored) and your browser's user-agent string</li>
+                </ul>
+                <p class="text-body text-muted">You choose whether to submit an enquiry. If you do not provide the required contact information, I will not be able to respond to the enquiry.</p>
+            </div>
+
+            <div class="space-y-3">
+                <h2 class="text-h3 font-medium">3. Why I collect it</h2>
+                <p class="text-body text-muted">Information submitted through the contact form is used to:</p>
+                <ul class="list-disc space-y-2 pl-6 text-body text-muted">
+                    <li>review and respond to your enquiry</li>
+                    <li>arrange and conduct an initial consultation</li>
+                    <li>determine whether my services are appropriate for your requirements</li>
+                    <li>maintain a record of relevant business correspondence</li>
+                    <li>protect the website against spam, abuse and security threats</li>
+                </ul>
+                <p class="text-body text-muted">Information submitted for an enquiry is not automatically added to a marketing list.</p>
+            </div>
+
+            <div class="space-y-3">
+                <h2 class="text-h3 font-medium">4. How the information is stored</h2>
+                <p class="text-body text-muted">Contact enquiries are stored on the server hosting this website and are accessible only through restricted administration tools.</p>
+                <p class="text-body text-muted">The hashed technical information used for abuse prevention is stored in the same protected environment and is kept no longer than necessary for that purpose; rate-limit records are deleted automatically within about an hour.</p>
+                <p class="text-body text-muted">Reasonable technical and organisational safeguards are used to protect submitted information against unauthorised access, loss or misuse.</p>
+            </div>
+
+            <div class="space-y-3">
+                <h2 class="text-h3 font-medium">5. Notifications</h2>
+                <p class="text-body text-muted">When you submit the contact form, your enquiry is stored securely in the website's database and reviewed through a private administration interface. No automated notification is currently sent when an enquiry arrives.</p>
+                <p class="text-body text-muted">The database record stored on this website remains the primary copy of your enquiry. If a notification service is enabled in future, this policy will be reviewed and updated first.</p>
+            </div>
+
+            <div class="space-y-3">
+                <h2 class="text-h3 font-medium">6. How long information is kept</h2>
+                <p class="text-body text-muted">Enquiries that do not result in an ongoing business relationship are normally deleted within 12 months after the last relevant communication, unless there is a legitimate reason or legal obligation to retain them for longer.</p>
+                <p class="text-body text-muted">Information relating to an established client relationship may be retained for the period reasonably necessary for contractual, accounting, legal or operational purposes.</p>
+            </div>
+
+            <div class="space-y-3">
+                <h2 class="text-h3 font-medium">7. Sharing of information</h2>
+                <p class="text-body text-muted">I do not sell personal information.</p>
+                <p class="text-body text-muted">Information may be processed by service providers that are necessary to operate the website, such as hosting and security. Information may also be disclosed where required by law.</p>
+            </div>
+
+            <div class="space-y-3">
+                <h2 class="text-h3 font-medium">8. Cookies</h2>
+                <p class="text-body text-muted">This website does not use advertising or behavioural tracking cookies.</p>
+                <p class="text-body text-muted">Technically necessary cookies may be used for functions such as protecting forms against cross-site request forgery and securing the private administration interface.</p>
+            </div>
+
+            <div class="space-y-3">
+                <h2 class="text-h3 font-medium">9. Your rights</h2>
+                <p class="text-body text-muted">Subject to applicable law, you may request access to personal information held about you, request that incorrect information be corrected, or request deletion where continued retention is not justified.</p>
+                <p class="text-body text-muted">You may also object to certain processing of your personal information.</p>
+            </div>
+
+            <div class="space-y-3">
+                <h2 class="text-h3 font-medium">10. Complaints</h2>
+                <p class="text-body text-muted">If you have a concern about how your personal information is handled, please contact me first so that I can address it.</p>
+                <p class="text-body text-muted">You may also submit a complaint to the Information Regulator of South Africa.</p>
+            </div>
+
+            <div class="space-y-3">
+                <h2 class="text-h3 font-medium">11. Changes</h2>
+                <p class="text-body text-muted">This Privacy Policy may be updated when the website, services or data-processing practices change.</p>
+                <p class="text-body text-muted">The latest version will always be published on this page with its effective date.</p>
+            </div>
+
+        </div>
     </div>
 </section>
 {% endblock %}

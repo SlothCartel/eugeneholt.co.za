@@ -38,6 +38,27 @@
             <form method="post" action="{% url 'contact:contact' %}" class="flex flex-col gap-6">
                 {% csrf_token %}
 
+                {# Signed render timestamp (Phase 9, spec §61 time trap). #}
+                <input type="hidden" name="form_token" value="{{ form_token }}">
+
+                {% if form.non_field_errors %}
+                    <div role="alert">
+                        {% for error in form.non_field_errors %}
+                            <p class="text-small font-medium text-error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {# Honeypot (Phase 9, spec §61): hidden from genuine users via
+                   off-screen positioning, aria-hidden and tabindex=-1 so it
+                   never appears to keyboard or screen-reader users. Genuine
+                   users leave it empty; bots that fill it are rejected. #}
+                <div aria-hidden="true" class="absolute -left-[9999px] h-px w-px overflow-hidden">
+                    <label for="id_website">Leave this field empty</label>
+                    <input type="text" name="website" id="id_website"
+                           value="" tabindex="-1" autocomplete="off">
+                </div>
+
                 {% include "partials/components/form-field.html" with field=form.name %}
                 {% include "partials/components/form-field.html" with field=form.company %}
                 {% include "partials/components/form-field.html" with field=form.email %}

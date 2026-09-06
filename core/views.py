@@ -5,6 +5,9 @@ Selected Work / case-study context (Phase 5) hold the final approved spec
 copy as structured data so templates loop over reusable components.
 """
 
+from datetime import datetime
+
+from django.conf import settings
 from django.http import Http404
 from django.shortcuts import render
 
@@ -384,4 +387,18 @@ def case_study(request, slug):
 
 
 def privacy(request):
-    return render(request, "core/privacy.html")
+    """Privacy Policy page (Phase 9, spec §58).
+
+    The displayed effective date is derived from the canonical
+    PRIVACY_NOTICE_VERSION so the page can never show a date that disagrees
+    with the version recorded on new submissions.
+    """
+    version = settings.PRIVACY_NOTICE_VERSION
+    try:
+        parsed = datetime.strptime(version, "%Y-%m-%d")
+        effective_date = f"{parsed.day} {parsed:%B %Y}"
+    except ValueError:
+        effective_date = version
+    return render(
+        request, "core/privacy.html", {"privacy_effective_date": effective_date}
+    )
