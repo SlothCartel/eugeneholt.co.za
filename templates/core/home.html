@@ -1,16 +1,111 @@
 {% extends "base.html" %}
 
-{% block title %}{{ SITE_NAME }} — Placeholder{% endblock %}
+{% comment %}
+   Homepage (Phase 3, spec §9–§15). Section order is fixed by the spec:
+   Hero → Services overview → Free consultation (dark) → How I Work →
+   Selected Work preview → About → Final CTA.
+   All copy is the final approved spec copy, supplied as structured context
+   by core.views so the template loops over reusable components.
+{% endcomment %}
+
+{% block title %}Custom Business Software &amp; Automation | Eugene Holt{% endblock %}
 
 {% block content %}
-<section class="section">
-    <div class="container-page">
-        {% include "partials/components/section-heading.html" with eyebrow="DESIGN SYSTEM" heading="Home" intro="Phase 1 placeholder. Final homepage content is implemented in Phase 3." class="mb-12" %}
-        <div class="grid gap-6 md:grid-cols-2">
-            {% include "partials/components/service-card.html" with number="01" number_label="COMPONENT" title="Service card" description="Reusable service-card foundation exercising the card, eyebrow and link components." link_href="/services/" link_label="Learn more" %}
-            {% include "partials/components/case-study-card.html" with category="COMPONENT / CASE STUDY CARD" title="Case-study card" summary="Reusable case-study-card foundation exercising metadata tags and the card link." capabilities=caps cta_href="/work/" %}
+{# ------------------------------------------------------------------ #}
+{# Hero (spec §9). Typography and spacing are the visual centre; the   #}
+{# hairlines are a barely-visible CSS-only grid motif, hidden below lg. #}
+{# ------------------------------------------------------------------ #}
+<section aria-labelledby="hero-heading" class="relative">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 hidden lg:block">
+        <div class="absolute inset-y-0 left-1/4 w-px bg-line"></div>
+        <div class="absolute inset-y-0 left-1/2 w-px bg-line"></div>
+        <div class="absolute inset-y-0 left-3/4 w-px bg-line"></div>
+    </div>
+    <div class="container-page py-14 md:py-24 lg:flex lg:min-h-[78vh] lg:items-center lg:py-0">
+        <div class="max-w-[60rem]">
+            <p class="eyebrow">CUSTOM BUSINESS SOFTWARE</p>
+            <h1 id="hero-heading" class="mt-4 text-h1 font-medium">Custom software for businesses that have outgrown spreadsheets, manual processes and generic tools.</h1>
+            <p class="mt-6 max-w-reading text-body-lg text-muted">I design and build business systems, technical software and workflow automation around the way your company actually works.</p>
+            <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                {% include "partials/components/button.html" with href="/contact/" label="Book a free consultation" %}
+                {% include "partials/components/button.html" with href="/services/" label="Explore services" variant="secondary" %}
+            </div>
+            <p class="mt-6 max-w-md text-small text-muted">No obligation. If an existing solution already fits the problem, I will recommend that instead.</p>
         </div>
     </div>
 </section>
-{% include "partials/cta.html" with eyebrow="COMPONENT / CTA SECTION" heading="Reusable CTA section" copy="Demonstration of the reusable dark CTA component." button_label="Free Consultation" button_href="/contact/" support="Placeholder-safe component copy." %}
+
+{# ------------------------------------------------------------------ #}
+{# Services overview (spec §10)                                        #}
+{# ------------------------------------------------------------------ #}
+<section aria-labelledby="services-heading" class="section">
+    <div class="container-page">
+        {% include "partials/components/section-heading.html" with eyebrow="WHAT I DO" heading="Software for complicated business processes." intro="I focus on systems where existing tools no longer fit the process well, or where manual work has become an unnecessary part of running the business." heading_id="services-heading" class="mb-12" %}
+        <div class="grid gap-6 md:grid-cols-2">
+            {% for service in services %}
+                {% include "partials/components/service-card.html" with number=service.number number_label=service.label title=service.title description=service.description link_href=service.href link_label="Learn more" %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{# ------------------------------------------------------------------ #}
+{# Free initial consultation (spec §11) — the only major dark section  #}
+{# ------------------------------------------------------------------ #}
+{% include "partials/cta.html" with heading_id="consultation-heading" eyebrow="FREE INITIAL CONSULTATION" heading="Not sure whether custom software is the right solution?" copy_paragraphs=consultation_paragraphs button_label="Discuss your process" button_href="/contact/" support="No obligation to proceed with a development project." %}
+
+{# ------------------------------------------------------------------ #}
+{# How I Work (spec §12): five stages, no icons, strong numbering.     #}
+{# Mobile vertical → tablet 2 columns → desktop 3 → large desktop 5.   #}
+{# ------------------------------------------------------------------ #}
+<section aria-labelledby="process-heading" class="section">
+    <div class="container-page">
+        {% include "partials/components/section-heading.html" with eyebrow="HOW I WORK" heading="From operational problem to working software." intro="A custom system should start with the business process, not with a list of technologies." heading_id="process-heading" class="mb-12" %}
+        <ol class="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            {% for stage in stages %}
+                <li class="border-t border-line pt-6">
+                    <p class="font-mono text-h3 font-medium text-accent">{{ stage.number }}</p>
+                    <h3 class="mt-3 text-h3 font-medium">{{ stage.title }}</h3>
+                    <p class="mt-3 text-body text-muted">{{ stage.description }}</p>
+                </li>
+            {% endfor %}
+        </ol>
+    </div>
+</section>
+
+{# ------------------------------------------------------------------ #}
+{# Selected Work preview (spec §13). No screenshots, no browser frames. #}
+{# ------------------------------------------------------------------ #}
+<section aria-labelledby="work-heading" class="section">
+    <div class="container-page">
+        {% include "partials/components/section-heading.html" with eyebrow="SELECTED WORK" heading="Software built around real operational requirements." intro="A selection of systems I have designed, developed and operated in production." heading_id="work-heading" class="mb-12" %}
+        <div class="grid gap-6 md:grid-cols-2">
+            {% for study in case_studies %}
+                {% include "partials/components/case-study-card.html" with category=study.category title=study.title summary=study.summary capabilities=study.capabilities cta_href=study.href %}
+            {% endfor %}
+        </div>
+        <a href="/work/" class="link-text mt-10 inline-block">View all selected work <span aria-hidden="true">&rarr;</span></a>
+    </div>
+</section>
+
+{# ------------------------------------------------------------------ #}
+{# About (spec §14). No portrait: none exists, the section is complete #}
+{# without one.                                                        #}
+{# ------------------------------------------------------------------ #}
+<section aria-labelledby="about-heading" class="section">
+    <div class="container-page">
+        {% include "partials/components/section-heading.html" with eyebrow="ABOUT" heading="Software engineering with end-to-end ownership." heading_id="about-heading" class="mb-8" %}
+        <div class="max-w-reading space-y-5 text-muted">
+            {% for paragraph in about_paragraphs %}
+                <p class="text-body">{{ paragraph }}</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{# ------------------------------------------------------------------ #}
+{# Final CTA (spec §15). Light variant — the consultation section      #}
+{# above remains the only major dark full-width section.               #}
+{# ------------------------------------------------------------------ #}
+{% include "partials/cta.html" with variant="light" heading_id="final-cta-heading" heading="Have a process that could work better?" copy="Tell me how it works today. We can figure out whether software is the right next step." button_label="Book a free consultation" button_href="/contact/" %}
 {% endblock %}

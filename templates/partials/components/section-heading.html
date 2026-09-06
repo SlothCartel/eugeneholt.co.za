@@ -1,10 +1,13 @@
 {% comment %} Section heading component: eyebrow + H2 + optional intro copy.
-   Optional `class` is appended for spacing at the call site (e.g. mb-12). {% endcomment %}
+   Optional `class` is appended for spacing at the call site (e.g. mb-12).
+   Optional `heading_id` puts an id on the H2 so a section can use
+   aria-labelledby (needed when a section is referenced by more than its
+   position in the document). {% endcomment %}
 <div{% if class %} class="{{ class }}"{% endif %}>
     {% if eyebrow %}
         {% include "partials/components/eyebrow.html" with label=eyebrow class="" %}
     {% endif %}
-    <h2 class="mt-3 text-h2 font-medium">{{ heading }}</h2>
+    <h2{% if heading_id %} id="{{ heading_id }}"{% endif %} class="mt-3 text-h2 font-medium">{{ heading }}</h2>
     {% if intro %}
         <p class="mt-4 max-w-reading text-body-lg text-muted">{{ intro }}</p>
     {% endif %}

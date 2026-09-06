@@ -1,25 +1,43 @@
-{% comment %} Reusable dark-surface CTA section (spec §11, §15 conventions).
+{% comment %} Reusable CTA section (spec §11, §15 conventions).
 
    Usage:
      {% include "partials/cta.html" with eyebrow="..." heading="..."
                 copy="..." button_label="..." button_href="..."
                 support="Optional supporting copy" %}
 
-   The dark full-width treatment is the spec's "stand out without a bright
-   promotional colour" pattern. Copy is always supplied by the caller so this
-   partial does not own page content. {% endcomment %}
-<section aria-labelledby="cta-heading" class="on-dark bg-dark text-on-dark">
+   Optional parameters:
+     copy_paragraphs — iterable of paragraphs rendered instead of `copy`
+                       (for approved copy that has multiple paragraphs).
+     heading_id      — id for the H2 (defaults to "cta-heading"; pass a
+                       unique value when the section appears more than once
+                       on a page).
+     variant         — "dark" (default) or "light". The dark full-width
+                       treatment is reserved for the free-consultation
+                       section (spec §11); the homepage final CTA (§15)
+                       uses the light variant.
+
+   Copy is always supplied by the caller so this partial does not own page
+   content. {% endcomment %}
+{% if variant == "light" %}
+<section aria-labelledby="{{ heading_id|default:'cta-heading' }}" class="bg-background">
+{% else %}
+<section aria-labelledby="{{ heading_id|default:'cta-heading' }}" class="on-dark bg-dark text-on-dark">
+{% endif %}
     <div class="container-page py-18 md:py-24 lg:py-30">
         <div class="max-w-reading">
             {% if eyebrow %}<p class="eyebrow">{{ eyebrow }}</p>{% endif %}
-            <h2 id="cta-heading" class="mt-3 text-h2 font-medium">{{ heading }}</h2>
-            {% if copy %}
-                <p class="mt-6 text-body-lg text-on-dark/80">{{ copy }}</p>
+            <h2 id="{{ heading_id|default:'cta-heading' }}" class="mt-3 text-h2 font-medium">{{ heading }}</h2>
+            {% if copy_paragraphs %}
+                {% for paragraph in copy_paragraphs %}
+                    <p class="mt-6 text-body-lg {% if variant == 'light' %}text-muted{% else %}text-on-dark/80{% endif %}">{{ paragraph }}</p>
+                {% endfor %}
+            {% elif copy %}
+                <p class="mt-6 text-body-lg {% if variant == 'light' %}text-muted{% else %}text-on-dark/80{% endif %}">{{ copy }}</p>
             {% endif %}
             <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                 {% include "partials/components/button.html" with href=button_href label=button_label variant="primary" %}
                 {% if support %}
-                    <p class="text-small text-on-dark/70 sm:ml-2">{{ support }}</p>
+                    <p class="text-small {% if variant == 'light' %}text-muted{% else %}text-on-dark/70{% endif %} sm:ml-2">{{ support }}</p>
                 {% endif %}
             </div>
         </div>
