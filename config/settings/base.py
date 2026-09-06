@@ -116,3 +116,14 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 # Default primary key field type
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Privacy notice version recorded with every contact submission (Phase 6;
+# spec §59 anticipates a version string such as 2026-09-01). The final
+# production value is finalised in Phase 9 via DJANGO_PRIVACY_NOTICE_VERSION.
+PRIVACY_NOTICE_VERSION = os.environ.get("DJANGO_PRIVACY_NOTICE_VERSION", "2026-09-01")
+
+# Salt for the one-way contact-submission IP hash (spec §33). Server-side
+# configuration only — never a hard-coded public value. Production sets
+# DJANGO_IP_HASH_SALT via the environment; local development falls back to a
+# SECRET_KEY-derived salt (see contact.services._salt).
+IP_HASH_SALT = os.environ.get("DJANGO_IP_HASH_SALT", "")

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% comment %}
+   Contact success page (Phase 6, spec §30). Reached only by the Post/Redirect/
+   Get redirect after a valid submission. GET-only, performs no writes and
+   displays no submitted personal data, so refreshing never resubmits the form.
+   Noindex is applied in Phase 10 (spec §53).
+{% endcomment %}
+
+{% block title %}Enquiry received | Eugene Holt{% endblock %}
+
+{% block content %}
+<section aria-labelledby="thanks-heading">
+    <div class="container-page py-12 md:py-24">
+        <div class="max-w-reading">
+            <h1 id="thanks-heading" class="text-[clamp(3rem,4.8vw,4.5rem)] leading-[1.02] font-medium tracking-[-0.02em]">Thanks. I've received your enquiry.</h1>
+            <div class="mt-6 space-y-4">
+                <p class="text-body-lg text-muted">I will review what you have sent and reply directly to the email address you provided.</p>
+                <p class="text-body-lg text-muted">The first conversation is exploratory. There is no obligation to proceed with a project.</p>
+            </div>
+            <div class="mt-8">
+                {% include "partials/components/button.html" with href="/" label="Return home" %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,13 +1,72 @@
 {% extends "base.html" %}
 
-{% block title %}{{ SITE_NAME }} — Placeholder{% endblock %}
+{% comment %}
+   Contact page (Phase 6, spec §27–§29). Hero follows the established Phase 3/4
+   page-title treatment; the form reuses the Phase 2 form-field/error components
+   (§48) and stays one column at all widths. Fully functional without JavaScript:
+   server-side validation is the authority, and the native `required` attributes
+   are plain HTML. CSRF protection is enabled by the {% csrf_token %} below.
+   The privacy checkbox acknowledges the privacy notice only — it is not
+   marketing consent and triggers no subscription.
+{% endcomment %}
+
+{% block title %}Free Software Consultation | Eugene Holt{% endblock %}
 
 {% block content %}
-<section class="section">
-    <div class="container-page">
-        {% include "partials/components/eyebrow.html" with label="PLACEHOLDER" %}
-        <h1 class="mt-3 text-h1 font-medium">Contact</h1>
-        <p class="mt-6 max-w-reading text-body-lg text-muted">Phase 1 placeholder. The contact form and enquiry workflow are implemented in Phase 6.</p>
+{# ------------------------------------------------------------------ #}
+{# Hero (spec §27).                                                   #}
+{# ------------------------------------------------------------------ #}
+<section aria-labelledby="contact-hero-heading">
+    <div class="container-page py-12 md:py-24">
+        <div class="max-w-[60rem]">
+            {% include "partials/components/eyebrow.html" with label="FREE INITIAL CONSULTATION" %}
+            <h1 id="contact-hero-heading" class="mt-4 text-[clamp(3rem,4.8vw,4.5rem)] leading-[1.02] font-medium tracking-[-0.02em]">Let's see whether software can improve the way your business works.</h1>
+            <div class="mt-6 max-w-reading space-y-4">
+                <p class="text-body-lg text-muted">I offer a free initial consultation of up to one hour to understand the process you want to improve and determine whether custom software is the right approach.</p>
+                <p class="text-body-lg text-muted">You do not need a specification or a technical solution in mind.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ------------------------------------------------------------------ #}
+{# Enquiry form (spec §28–§29).                                       #}
+{# ------------------------------------------------------------------ #}
+<section aria-label="Contact form" class="border-t border-line bg-surface">
+    <div class="container-page py-14 md:py-18">
+        <div class="max-w-reading">
+            <form method="post" action="{% url 'contact:contact' %}" class="flex flex-col gap-6">
+                {% csrf_token %}
+
+                {% include "partials/components/form-field.html" with field=form.name %}
+                {% include "partials/components/form-field.html" with field=form.company %}
+                {% include "partials/components/form-field.html" with field=form.email %}
+                {% include "partials/components/form-field.html" with field=form.company_description %}
+                {% include "partials/components/form-field.html" with field=form.problem %}
+                {% include "partials/components/form-field.html" with field=form.current_tools %}
+
+                <div class="flex flex-col gap-2">
+                    <div class="flex items-start gap-3">
+                        <input type="checkbox" name="privacy_acknowledged" id="id_privacy_acknowledged"
+                               value="on" class="mt-0.5 h-4 w-4 shrink-0 accent-accent"
+                               {% if form.privacy_acknowledged.value %}checked{% endif %}
+                               required{% if form.privacy_acknowledged.errors %} aria-invalid="true" aria-describedby="id_privacy_acknowledged_error"{% endif %}>
+                        <label for="id_privacy_acknowledged" class="text-small">
+                            {{ form.privacy_acknowledged.label }}
+                            <a href="/privacy/" class="link-text">Privacy Policy</a>.
+                        </label>
+                    </div>
+                    {% if form.privacy_acknowledged.errors %}
+                        {% include "partials/components/form-error.html" with field=form.privacy_acknowledged %}
+                    {% endif %}
+                </div>
+
+                <div class="mt-2 flex flex-col items-start gap-3">
+                    {% include "partials/components/button.html" with label="Request a free consultation" %}
+                    <p class="text-small text-muted">No obligation. I will use the email address above to respond directly.</p>
+                </div>
+            </form>
+        </div>
     </div>
 </section>
 {% endblock %}
