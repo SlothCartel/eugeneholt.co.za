@@ -10,6 +10,7 @@ assets.
 """
 
 import pytest
+from django.conf import settings
 from django.urls import reverse
 
 ENGINEERING_DOC_URL = "/work/engineering-document-workflow-system/"
@@ -163,7 +164,8 @@ class TestSelectedWorkIndex:
         main = self._main(client)
         assert "<img" not in main
         assert "<svg" not in main
-        html = self._html(client)
+        # Phase 10: absolute canonical/OG/JSON-LD URLs are first-party only.
+        html = self._html(client).replace(settings.SITE_ORIGIN, "").replace("https://schema.org", "")
         assert "http://" not in html
         assert "https://" not in html
 
@@ -258,6 +260,8 @@ class TestCaseStudyPages:
         main = html.split("<main")[1].split("</main>")[0]
         assert "<img" not in main
         assert "<svg" not in main
+        # Phase 10: absolute canonical/OG/JSON-LD URLs are first-party only.
+        html = html.replace(settings.SITE_ORIGIN, "").replace("https://schema.org", "")
         assert "http://" not in html
         assert "https://" not in html
 

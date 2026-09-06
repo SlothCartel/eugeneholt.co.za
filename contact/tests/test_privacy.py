@@ -7,6 +7,7 @@ and form privacy links, and version immutability for historical submissions.
 """
 
 import pytest
+from django.conf import settings
 from django.test import Client, override_settings
 from django.urls import reverse
 
@@ -116,8 +117,10 @@ class TestPrivacyTruthfulness:
     def test_page_has_no_third_party_scripts(self):
         html = get_privacy_html()
         assert 'src="/static/src/app.js"' in html
+        # Phase 10: absolute canonical/OG/JSON-LD URLs are first-party only;
+        # no external script/font/tracker hosts are referenced.
+        html = html.replace(settings.SITE_ORIGIN, "").replace("https://schema.org", "")
         for fragment in ("http://", "https://"):
-            # No external script/font/tracker hosts referenced.
             assert fragment not in html
 
 

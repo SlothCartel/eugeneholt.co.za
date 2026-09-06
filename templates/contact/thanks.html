@@ -4,10 +4,14 @@
    Contact success page (Phase 6, spec §30). Reached only by the Post/Redirect/
    Get redirect after a valid submission. GET-only, performs no writes and
    displays no submitted personal data, so refreshing never resubmits the form.
-   Noindex is applied in Phase 10 (spec §53).
+   Noindex is applied in Phase 10 (spec §53): meta tag below plus the
+   X-Robots-Tag header from core.middleware. No canonical/OG metadata is
+   emitted (no `meta` context is provided for this non-indexable page).
 {% endcomment %}
 
 {% block title %}Enquiry received | Eugene Holt{% endblock %}
+
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block content %}
 <section aria-labelledby="thanks-heading">

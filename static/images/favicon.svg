@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="EH monogram">
+  <!-- EH monogram (spec §69): dark green ground, off-white geometric EH.
+       Letters are drawn as plain rectangles — no font, no brackets, no
+       terminal symbols. Generated for eugeneholt.co.za (Phase 10). -->
+  <rect width="64" height="64" rx="14" fill="#315C4C"/>
+  <!-- E -->
+  <rect x="16" y="20" width="5" height="24" fill="#F6F5F1"/>
+  <rect x="16" y="20" width="13" height="5" fill="#F6F5F1"/>
+  <rect x="16" y="29.5" width="10" height="5" fill="#F6F5F1"/>
+  <rect x="16" y="39" width="13" height="5" fill="#F6F5F1"/>
+  <!-- H -->
+  <rect x="34" y="20" width="5" height="24" fill="#F6F5F1"/>
+  <rect x="43" y="20" width="5" height="24" fill="#F6F5F1"/>
+  <rect x="34" y="29.5" width="14" height="5" fill="#F6F5F1"/>
+</svg>

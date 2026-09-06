@@ -3,7 +3,36 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
+    <title>{% block title %}{{ meta.title|default:SITE_NAME }}{% endblock %}</title>
+    {% comment %} Phase 10 (spec §51–§54). Metadata comes from core.seo via
+       the site context processor; pages that are not indexable (contact
+       success, 404, 500) receive no `meta` context, so they get none of
+       the SEO tags below, and override the robots block with a robots
+       meta tag. {% endcomment %}
+    {% block seo %}{% if meta %}
+    <meta name="description" content="{{ meta.description }}">
+    <link rel="canonical" href="{{ CANONICAL_URL }}">
+    <meta property="og:title" content="{{ meta.title }}">
+    <meta property="og:description" content="{{ meta.description }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ CANONICAL_URL }}">
+    <meta property="og:site_name" content="{{ SITE_NAME }}">
+    <meta property="og:image" content="{{ OG_IMAGE_URL }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Eugene Holt — Software Engineer. Business Systems &amp; Automation.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ meta.title }}">
+    <meta name="twitter:description" content="{{ meta.description }}">
+    <meta name="twitter:image" content="{{ OG_IMAGE_URL }}">
+    {% endif %}{% endblock seo %}
+    {% block structured_data %}
+    <script type="application/ld+json">{{ JSON_LD|safe }}</script>
+    {% endblock structured_data %}
+    {# EH monogram favicon (spec §69): dark green, off-white geometric EH. #}    <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml" sizes="any">
+    <link rel="icon" href="{% static 'images/favicon-32.png' %}" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="{% static 'images/apple-touch-icon.png' %}">
+    {% block robots %}{% endblock robots %}
     <link rel="stylesheet" href="{% static 'dist/app.css' %}">
 </head>
 <body class="flex min-h-screen flex-col bg-background text-ink">

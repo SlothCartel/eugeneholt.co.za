@@ -1,9 +1,27 @@
 {% extends "base.html" %}
 
-{% block title %}Page not found — {{ SITE_NAME }}{% endblock %}
+{% comment %}
+   Custom 404 page (Phase 10, spec §53). Real HTTP 404 via handler404 in
+   config.urls. Final approved copy. Extends the site shell for visual
+   consistency but emits no canonical/OG metadata and is marked noindex:
+   an unknown URL must never create indexing behaviour.
+{% endcomment %}
+
+{% block title %}Page not found | Eugene Holt{% endblock %}
+
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block content %}
-<h1>That page doesn't exist.</h1>
-<p>The page may have moved, or the address may be incorrect.</p>
-<p><a href="/">Return home</a> · <a href="/services/">View services</a></p>
+<section aria-labelledby="error-heading">
+    <div class="container-page py-12 md:py-24">
+        <div class="max-w-reading">
+            <h1 id="error-heading" class="text-[clamp(3rem,4.8vw,4.5rem)] leading-[1.02] font-medium tracking-[-0.02em]">That page doesn't exist.</h1>
+            <p class="mt-6 text-body-lg text-muted">The page may have moved, or the address may be incorrect.</p>
+            <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                {% include "partials/components/button.html" with href="/" label="Return home" %}
+                {% include "partials/components/button.html" with href="/services/" label="View services" variant="secondary" %}
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}

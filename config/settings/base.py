@@ -20,6 +20,15 @@ DEBUG = False
 
 ALLOWED_HOSTS: list[str] = []
 
+# Canonical public origin (Phase 10). Used for every canonical/OG/JSON-LD/
+# sitemap URL the site emits, so metadata can never disagree with itself.
+# The apex domain is canonical; www redirects to it in production.
+SITE_ORIGIN = os.environ.get("DJANGO_SITE_ORIGIN", "https://eugeneholt.co.za")
+
+# Admin URL (moved from an inline env read in config/urls.py so the URL
+# configuration and the Phase 10 noindex middleware share one value).
+ADMIN_URL = os.environ.get("ADMIN_URL", "admin/")
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -41,6 +50,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Phase 10 (spec §53): noindex header for admin + contact success.
+    "core.middleware.NoindexMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"

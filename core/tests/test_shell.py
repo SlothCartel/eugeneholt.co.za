@@ -138,7 +138,12 @@ class TestSelfHostedFonts:
         return client.get(reverse("core:home")).content.decode()
 
     def test_no_external_font_or_script_requests_in_html(self, client):
-        html = self._home_html(client)
+        # Phase 10: absolute canonical/OG/JSON-LD URLs are first-party only.
+        html = (
+            self._home_html(client)
+            .replace(settings.SITE_ORIGIN, "")
+            .replace("https://schema.org", "")
+        )
         for forbidden in [
             "fonts.googleapis",
             "fonts.gstatic",

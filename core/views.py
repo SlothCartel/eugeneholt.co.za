@@ -6,10 +6,13 @@ copy as structured data so templates loop over reusable components.
 """
 
 from datetime import datetime
+from xml.sax.saxutils import escape
 
 from django.conf import settings
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import render
+
+from . import seo
 
 # Free initial consultation body (spec §11).
 CONSULTATION_PARAGRAPHS = [
@@ -402,3 +405,44 @@ def privacy(request):
     return render(
         request, "core/privacy.html", {"privacy_effective_date": effective_date}
     )
+
+
+# ----------------------------------------------------------------------
+# Phase 10: error handlers, sitemap and robots (spec §53).
+# ----------------------------------------------------------------------
+
+def page_not_found(request, exception):
+    """Custom 404 handler. Renders the final approved copy; the template
+    carries a noindex meta tag and emits no canonical/OG metadata, so an
+    unknown URL can never create misleading indexing behaviour."""
+    return render(request, "errors/404.html", status=404)
+
+
+def server_error(request):
+    """Custom 500 handler. No debug or exception detail is ever rendered."""
+    return render(request, "errors/500.html", status=500)
+
+
+def sitemap(request):
+    """/sitemap.xml — the intended indexable public pages (spec §53).
+
+    Static URL list from core.seo.SITEMAP_PATHS; canonical apex HTTPS URLs;
+    no lastmod dates (no fake change-tracking data). Admin, contact success
+    and error pages are excluded by construction.
+    """
+    urls = "".join(
+        f"<url><loc>{escape(seo.canonical_url(path))}</loc></url>"
+        for path in seo.SITEMAP_PATHS
+    )
+    content = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        f"{urls}</urlset>"
+    )
+    return HttpResponse(content, content_type="application/xml")
+
+
+def robots(request):
+    """/robots.txt — valid, references the sitemap, blocks nothing public.
+    The admin path is intentionally absent (see core.middleware)."""
+    return HttpResponse(seo.ROBOTS_TXT, content_type="text/plain")

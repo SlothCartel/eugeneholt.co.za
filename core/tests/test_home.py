@@ -6,6 +6,7 @@ Phase 2 placeholder/demo content.
 """
 
 import pytest
+from django.conf import settings
 from django.urls import reverse
 
 # Section markers in the exact order the spec requires them to appear.
@@ -172,7 +173,8 @@ class TestHomepageNonRegression:
             assert forbidden not in html
 
     def test_no_external_urls_in_homepage_html(self, client):
-        html = self._html(client)
+        # Phase 10: absolute canonical/OG/JSON-LD URLs are first-party only.
+        html = self._html(client).replace(settings.SITE_ORIGIN, "").replace("https://schema.org", "")
         assert "http://" not in html
         assert "https://" not in html
 

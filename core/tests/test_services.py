@@ -11,6 +11,7 @@ generic service creep).
 import re
 
 import pytest
+from django.conf import settings
 from django.urls import reverse
 
 # Section markers in the exact order the spec requires them to appear.
@@ -243,7 +244,8 @@ class TestServicesNonRegression:
         assert "<svg" not in main
 
     def test_no_external_urls(self, client):
-        html = self._html(client)
+        # Phase 10: absolute canonical/OG/JSON-LD URLs are first-party only.
+        html = self._html(client).replace(settings.SITE_ORIGIN, "").replace("https://schema.org", "")
         assert "http://" not in html
         assert "https://" not in html
 

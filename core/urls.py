@@ -22,4 +22,7 @@ urlpatterns = [
         name="case-study-sales-engineering",
     ),
     path("privacy/", views.privacy, name="privacy"),
+    # Phase 10 (spec §53): sitemap and robots.
+    path("sitemap.xml", views.sitemap, name="sitemap"),
+    path("robots.txt", views.robots, name="robots"),
 ]
